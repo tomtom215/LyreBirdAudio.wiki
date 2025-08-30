@@ -1,6 +1,6 @@
 # LyreBirdAudio Wiki
 
-Welcome to the LyreBirdAudio wiki! This comprehensive documentation covers everything you need to know about deploying, configuring, and maintaining your RTSP audio streaming system.
+Welcome to the LyreBirdAudio wiki. This documentation covers deployment, configuration, and maintenance of your RTSP audio streaming system.
 
 ## Documentation Structure
 
@@ -65,10 +65,10 @@ Welcome to the LyreBirdAudio wiki! This comprehensive documentation covers every
 
 ## External Resources
 
-- [[GitHub Repository](https://github.com/tomtom215/LyreBirdAudio)](https://github.com/tomtom215/LyreBirdAudio)
-- [[Issue Tracker](https://github.com/tomtom215/LyreBirdAudio/issues)](https://github.com/tomtom215/LyreBirdAudio/issues)
-- [[MediaMTX Documentation](https://github.com/bluenviron/mediamtx)](https://github.com/bluenviron/mediamtx)
-- [[FFmpeg Documentation](https://ffmpeg.org/documentation.html)](https://ffmpeg.org/documentation.html)
+- [GitHub Repository](https://github.com/tomtom215/LyreBirdAudio)
+- [Issue Tracker](https://github.com/tomtom215/LyreBirdAudio/issues)
+- [MediaMTX Documentation](https://github.com/bluenviron/mediamtx)
+- [FFmpeg Documentation](https://ffmpeg.org/documentation.html)
 
 ## Project Philosophy
 
@@ -82,4 +82,4 @@ LyreBirdAudio was created with these principles in mind:
 
 **Need help?** Start with the [Quick Start Tutorial](Quick-Start-Tutorial) or browse the [FAQ](FAQ).
 
-**Found an issue?** Check [Known Issues](Known-Issues) or [[report a new one](https://github.com/tomtom215/LyreBirdAudio/issues/new)](https://github.com/tomtom215/LyreBirdAudio/issues/new).
+**Found an issue?** Check [Known Issues](Known-Issues) or [report a new one](https://github.com/tomtom215/LyreBirdAudio/issues/new).
