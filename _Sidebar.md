@@ -55,22 +55,11 @@
 
 ## Development
 - [Development Setup](Development-Setup)
-- [Contributing Guidelines](Contributing-Guidelines)
 - [Testing Guide](Testing-Guide)
-- [Code Structure](Code-Structure)
+- [Contributing Guidelines](Contributing-Guidelines)
 - [Release Process](Release-Process)
 
-## Appendix
-- [Changelog](Changelog)
-- [Release Notes v1.1.0](Release-Notes-v1.1.0)
-- [Upgrade Guide](Upgrade-Guide)
-- [License](License)
-- [Credits](Credits)
-
----
-
-## Quick Links
-- [[GitHub Repository](https://github.com/tomtom215/LyreBirdAudio)](https://github.com/tomtom215/LyreBirdAudio)
-- [[Report an Issue](https://github.com/tomtom215/LyreBirdAudio/issues/new)](https://github.com/tomtom215/LyreBirdAudio/issues/new)
-- [[MediaMTX Documentation](https://github.com/bluenviron/mediamtx)](https://github.com/bluenviron/mediamtx)
-- [[FFmpeg Documentation](https://ffmpeg.org/documentation.html)](https://ffmpeg.org/documentation.html)
+## Support
+- [Report an Issue](https://github.com/tomtom215/LyreBirdAudio/issues/new)
+- [GitHub Repository](https://github.com/tomtom215/LyreBirdAudio)
+- [Version History](Changelog)
