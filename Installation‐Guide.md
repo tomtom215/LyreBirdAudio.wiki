@@ -3,12 +3,12 @@
 This comprehensive guide covers all installation methods and scenarios for LyreBirdAudio.
 
 ## Table of Contents
-- [[Prerequisites](https://github.com/tomtom215/LyreBirdAudio/wiki/_new#prerequisites)](#prerequisites)
-- [[Installation Methods](https://github.com/tomtom215/LyreBirdAudio/wiki/_new#installation-methods)](#installation-methods)
-- [[Platform-Specific Instructions](https://github.com/tomtom215/LyreBirdAudio/wiki/_new#platform-specific-instructions)](#platform-specific-instructions)
-- [[Post-Installation Steps](https://github.com/tomtom215/LyreBirdAudio/wiki/_new#post-installation-steps)](#post-installation-steps)
-- [[Verification](https://github.com/tomtom215/LyreBirdAudio/wiki/_new#verification)](#verification)
-- [[Uninstallation](https://github.com/tomtom215/LyreBirdAudio/wiki/_new#uninstallation)](#uninstallation)
+- [Prerequisites](#prerequisites)
+- [Installation Methods](#installation-methods)
+- [Platform-Specific Instructions](#platform-specific-instructions)
+- [Post-Installation Steps](#post-installation-steps)
+- [Verification](#verification)
+- [Uninstallation](#uninstallation)
 
 ## Prerequisites
 
@@ -35,7 +35,10 @@ sudo apt-get install -y \
     usbutils \
     lsof \
     pgrep \
-    systemd
+    systemd \
+    mktemp \
+    flock \
+    coreutils
 
 # RHEL/CentOS/Fedora
 sudo yum install -y \
@@ -48,7 +51,8 @@ sudo yum install -y \
     usbutils \
     lsof \
     procps-ng \
-    systemd
+    systemd \
+    coreutils
 ```
 
 ### User Permissions
@@ -89,84 +93,61 @@ sudo ./lyrebird-wizard.sh
 
 #### Wizard Options
 1. **Quick Setup** - Complete guided installation for new users
-2. **MediaMTX Management** - Install, update, or uninstall MediaMTX
-3. **Stream Management** - Control and monitor streams
-4. **USB Device Management** - Map devices to friendly names
-5. **Configuration & Backup** - Manage settings
-6. **Troubleshooting** - Debug issues
+2. **MediaMTX Management** - Install/update MediaMTX server
+3. **Stream Management** - Configure and control streams
+4. **Configuration** - Device settings and mappings
+5. **System Service** - Manage systemd service
 
-#### Quick Setup Process
-The wizard will:
-1. Check system requirements
-2. Install MediaMTX binary
-3. Detect USB audio devices
-4. Guide through device mapping (optional)
-5. Configure stream manager
-6. Create systemd service
-7. Start audio streams
-8. Verify operation
+### Method 2: Manual Installation
 
-### Method 2: Script-Based Installation
+For users who prefer manual control over each step.
 
-For automated deployments or when the wizard isn't suitable.
-
+#### Step 1: Install MediaMTX
 ```bash
-# 1. Clone repository
-git clone https://github.com/tomtom215/LyreBirdAudio.git
-cd LyreBirdAudio
-chmod +x *.sh
-
-# 2. Install MediaMTX
 sudo ./install_mediamtx.sh install
+```
 
-# 3. Map USB devices (optional but recommended)
+This installs:
+- MediaMTX binary to `/usr/local/bin/mediamtx`
+- Configuration to `/etc/mediamtx/mediamtx.yml`
+- Working directory at `/var/lib/mediamtx-ffmpeg`
+
+#### Step 2: Configure USB Devices
+```bash
+# Map USB devices to persistent names
 sudo ./usb-audio-mapper.sh
-# Follow prompts for each device
-# IMPORTANT: Reboot after mapping each device
 
-# 4. Install stream manager service
+# Follow prompts to map each device
+# Reboot after mapping to apply udev rules
+```
+
+#### Step 3: Set Up Service
+```bash
+# Install systemd service
 sudo ./mediamtx-stream-manager.sh install
 
-# 5. Enable service for automatic startup
+# Enable automatic startup
 sudo systemctl enable mediamtx-audio
 
-# 6. Start the service
+# Start service
 sudo systemctl start mediamtx-audio
+```
 
-# 7. Check status
-sudo ./mediamtx-stream-manager.sh status
+#### Step 4: Verify Installation
+```bash
+# Check service status
+sudo systemctl status mediamtx-audio
+
+# List active streams
+curl http://localhost:9997/v3/paths/list | jq
+
+# Test a stream
+ffplay rtsp://localhost:8554/your-stream-name
 ```
 
 ### Method 3: Docker Installation
 
-For containerized deployments (community contribution).
-
-```dockerfile
-# Dockerfile example
-FROM ubuntu:22.04
-
-RUN apt-get update && apt-get install -y \
-    ffmpeg curl wget tar jq alsa-utils usbutils \
-    && rm -rf /var/lib/apt/lists/*
-
-WORKDIR /app
-COPY . .
-RUN chmod +x *.sh
-
-# Install MediaMTX
-RUN ./install_mediamtx.sh install
-
-# Note: USB device access requires --privileged flag
-CMD ["./mediamtx-stream-manager.sh", "start"]
-```
-
-```bash
-# Build and run
-docker build -t lyrebird-audio .
-docker run --privileged -v /dev/bus/usb:/dev/bus/usb \
-    -p 8554:8554 -p 9997:9997 \
-    lyrebird-audio
-```
+Docker support is planned for future releases. Currently, bare metal installation is recommended for best USB device compatibility.
 
 ## Platform-Specific Instructions
 
@@ -174,64 +155,46 @@ docker run --privileged -v /dev/bus/usb:/dev/bus/usb \
 
 #### Raspberry Pi 4/5
 ```bash
-# Enable USB audio support
-sudo raspi-config
-# Advanced Options → Audio → Force 3.5mm jack
-
-# Increase USB current limit (for multiple devices)
-echo "max_usb_current=1" | sudo tee -a /boot/config.txt
-
-# Install prerequisites
-sudo apt-get update
-sudo apt-get install -y ffmpeg alsa-utils usbutils
-
-# Clone and install
-git clone https://github.com/tomtom215/LyreBirdAudio.git
-cd LyreBirdAudio
-chmod +x *.sh
-sudo ./lyrebird-wizard.sh
-```
-
-**Important**: Maximum 2 USB microphones due to bandwidth limitations
-
-#### Raspberry Pi Zero W
-- Maximum 1 USB microphone
-- Use USB OTG adapter
-- Consider network bandwidth limitations
-
-### Ubuntu Server
-
-```bash
 # Update system
-sudo apt-get update && sudo apt-get upgrade -y
+sudo apt update && sudo apt upgrade -y
 
-# Install prerequisites
-sudo apt-get install -y \
-    ffmpeg curl wget tar jq \
-    alsa-utils usbutils lsof
+# Install required packages
+sudo apt install -y ffmpeg curl wget tar jq alsa-utils usbutils
 
-# Disable PulseAudio if present (optional)
-systemctl --user stop pulseaudio
-systemctl --user disable pulseaudio
+# Enable USB audio
+echo "dtparam=audio=on" | sudo tee -a /boot/config.txt
+echo "max_usb_current=1" | sudo tee -a /boot/config.txt
 
 # Install LyreBirdAudio
 git clone https://github.com/tomtom215/LyreBirdAudio.git
 cd LyreBirdAudio
 chmod +x *.sh
 sudo ./lyrebird-wizard.sh
+
+# Reboot to apply changes
+sudo reboot
 ```
 
-### Debian
+#### Raspberry Pi Zero 2 W
+```bash
+# Minimum configuration for single microphone
+# Same as above but limit to one USB device
+# Consider using powered USB hub
+```
+
+### Ubuntu/Debian
 
 ```bash
-# Enable non-free repositories for codecs
-sudo sed -i 's/main/main contrib non-free/g' /etc/apt/sources.list
+# Update package manager
+sudo apt update
 
-# Update and install
-sudo apt-get update
-sudo apt-get install -y ffmpeg curl wget tar jq alsa-utils usbutils
+# Install dependencies
+sudo apt install -y \
+    ffmpeg curl wget tar jq \
+    alsa-utils usbutils lsof \
+    systemd-sysv
 
-# Continue with standard installation
+# Clone and install
 git clone https://github.com/tomtom215/LyreBirdAudio.git
 cd LyreBirdAudio
 chmod +x *.sh
@@ -241,16 +204,19 @@ sudo ./lyrebird-wizard.sh
 ### RHEL/CentOS/Rocky Linux
 
 ```bash
-# Enable EPEL repository
+# Enable EPEL repository for FFmpeg
 sudo yum install -y epel-release
+sudo yum config-manager --set-enabled powertools
 
-# Enable RPM Fusion for FFmpeg
+# Install RPM Fusion for FFmpeg
 sudo yum install -y https://download1.rpmfusion.org/free/el/rpmfusion-free-release-8.noarch.rpm
 
-# Install prerequisites
-sudo yum install -y ffmpeg curl wget tar jq alsa-utils usbutils
+# Install dependencies
+sudo yum install -y \
+    ffmpeg curl wget tar jq \
+    alsa-utils usbutils lsof
 
-# Install LyreBirdAudio
+# Clone and install
 git clone https://github.com/tomtom215/LyreBirdAudio.git
 cd LyreBirdAudio
 chmod +x *.sh
@@ -386,78 +352,24 @@ sudo rm -rf /var/lib/mediamtx-ffmpeg
 # 6. Remove logs
 sudo rm -f /var/log/mediamtx*
 
-# 7. Remove USB device mappings
-sudo rm -f /etc/udev/rules.d/99-usb-soundcards.rules
+# 7. Remove udev rules
+sudo rm /etc/udev/rules.d/99-usb-soundcards.rules
 sudo udevadm control --reload-rules
+
+# 8. Remove logrotate configuration
+sudo rm /etc/logrotate.d/lyrebird-audio
 ```
 
 ### Partial Removal (Keep Configuration)
 
 ```bash
-# Stop service but keep configuration
+# Stop service but keep configuration for reinstallation
 sudo systemctl stop mediamtx-audio
 sudo systemctl disable mediamtx-audio
 
-# Keep configuration files for later reinstallation
-sudo cp -r /etc/mediamtx /etc/mediamtx.backup
+# Keep /etc/mediamtx for later use
 ```
-
-## Troubleshooting Installation
-
-### Common Issues
-
-#### "audio group doesn't exist"
-```bash
-sudo groupadd audio
-```
-
-#### "Permission denied" errors
-```bash
-# Ensure running as root
-sudo -i
-# Or use sudo for each command
-```
-
-#### "MediaMTX binary not found"
-```bash
-# Reinstall MediaMTX
-sudo ./install_mediamtx.sh install
-```
-
-#### "No USB audio devices detected"
-```bash
-# Check USB devices
-lsusb
-arecord -l
-
-# Check kernel modules
-lsmod | grep snd_usb_audio
-
-# Load USB audio module if missing
-sudo modprobe snd_usb_audio
-```
-
-#### Service fails to start
-```bash
-# Check logs
-sudo journalctl -u mediamtx-audio -n 50
-
-# Check for port conflicts
-sudo lsof -i :8554
-
-# Manual cleanup and restart
-sudo pkill -9 mediamtx ffmpeg
-sudo rm -f /var/run/mediamtx*
-sudo systemctl start mediamtx-audio
-```
-
-## Next Steps
-
-- [Configuration Reference](Configuration-Reference) - Configure audio settings
-- [USB Device Mapping](USB-Device-Mapping) - Set up friendly device names
-- [Stream Management](Stream-Management) - Control your streams
-- [Performance Tuning](Performance-Tuning) - Optimize for production
 
 ---
 
-**Need help?** Check the [Troubleshooting Guide](Troubleshooting-Guide) or [[open an issue](https://github.com/tomtom215/LyreBirdAudio/issues/new)](https://github.com/tomtom215/LyreBirdAudio/issues/new).
+**Next:** [Configuration Reference](Configuration-Reference) | **Home:** [Return to Wiki Home](Home)
